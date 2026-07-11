@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14263e">
+<meta name="description" content="10만원 이하 국내 주식의 뉴스, 현재가, 관심도, 급등 감지와 관심종목을 확인하는 모바일 웹앱">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg">
+<title>Hi Ultimate FINAL · 10만원 이하 주식</title>
+<style>
+:root{
+  --navy:#14263e;--blue:#2563eb;--bg:#f3f6fa;--card:#fff;--line:#dce4ee;
+  --text:#172033;--muted:#6c7888;--red:#d63333;--green:#087f5b;--amber:#e67700;
+  --shadow:0 10px 25px rgba(20,42,74,.09)
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Malgun Gothic",Arial,sans-serif}
+button,input{font:inherit}
+header{background:linear-gradient(135deg,#14263e,#0e1e32);color:#fff;padding:21px 15px 22px}
+.head{max-width:1080px;margin:auto}
+h1{font-size:27px;margin:0 0 8px}
+.sub{font-size:14px;font-weight:800;opacity:.95}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.badge{font-size:12px;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2)}
+.loader{height:3px;margin-top:11px;border-radius:6px;display:none;background:linear-gradient(90deg,transparent,#78b1ff,transparent);background-size:200% 100%;animation:move 1.2s linear infinite}
+.loader.on{display:block}@keyframes move{to{background-position:-200% 0}}
+main{max-width:1080px;margin:auto;padding:14px 14px 100px}
+.alert{background:#fff5f5;border:1px solid #ffc9c9;border-left:6px solid var(--red);border-radius:17px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:13px}
+.alert b{display:block;color:var(--red);margin-bottom:5px}
+.alert-title{font-weight:900;line-height:1.45}
+.alert-meta{font-size:12px;color:var(--muted);margin-top:6px}
+.summary{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:13px}
+.summary-card,.toolbar,.top-card,.stock-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.summary-card{padding:14px}
+.summary-card h3{font-size:13px;color:#44536a;margin:0 0 6px}
+.big{font-size:27px;font-weight:900}
+.small{font-size:12px;color:var(--muted);margin-top:4px}
+.toolbar{padding:13px;margin-bottom:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}
+.tab,.refresh{border:0;border-radius:11px;padding:10px 14px;font-weight:900;cursor:pointer}
+.tab{background:#e9eef5;color:#29405f}.tab.active{background:var(--navy);color:#fff}
+.refresh{background:var(--blue);color:#fff}.refresh:disabled{opacity:.5}
+.search{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:11px;padding:12px 13px}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:18px 2px 10px}
+.section-title h2{font-size:20px;margin:0}.section-title span{font-size:12px;color:var(--muted);text-align:right}
+.top3{display:grid;grid-template-columns:1fr;gap:12px}
+.top-card{padding:16px;position:relative}
+.medal{position:absolute;right:14px;top:13px;font-size:27px}
+.top-rank{font-size:12px;color:var(--blue);font-weight:900}
+.top-name{font-size:22px;font-weight:900;margin:5px 0 2px}
+.ticker{font-size:12px;color:var(--muted)}
+.score-row{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:13px 0}
+.score{font-size:36px;font-weight:900}
+.signal{display:inline-block;padding:8px 10px;border-radius:999px;font-size:12px;font-weight:900}
+.high{background:#e6fcf5;color:var(--green)}.mid{background:#fff4e6;color:var(--amber)}.low{background:#fff0f0;color:var(--red)}
+.price{font-size:23px;font-weight:900}.up{color:var(--red);font-weight:900}.down{color:var(--blue);font-weight:900}.flat{color:var(--muted);font-weight:900}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.levels div,.impact div{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:10px}
+.levels span,.impact span{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.levels strong,.impact strong{font-size:14px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.stock-card{padding:15px;position:relative}
+.fav{position:absolute;right:13px;top:13px;width:37px;height:37px;border:0;border-radius:50%;background:#edf2f7;font-size:19px;cursor:pointer}
+.fav.on{background:#fff3bf;color:#f08c00}
+.card-head{display:flex;gap:10px;padding-right:44px;align-items:flex-start}
+.rank{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#eef3f8;font-weight:900}
+.namebox{flex:1}.name{font-size:18px;font-weight:900}
+.scorebox{min-width:65px;text-align:center;padding:8px;border-radius:13px;background:#fff4e6;color:var(--amber)}
+.scorebox strong{font-size:22px;display:block}.scorebox small{font-size:10px}
+.price-row{display:flex;gap:10px;align-items:baseline;margin:13px 0 8px;flex-wrap:wrap}
+.impact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.headline{font-size:15px;font-weight:900;line-height:1.45;margin:9px 0}.headline a{color:inherit;text-decoration:none}
+.desc{font-size:13px;color:#48566b;line-height:1.55}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tag{background:#eef3f8;border-radius:999px;padding:6px 8px;font-size:11px;font-weight:800}
+.meta{display:flex;justify-content:space-between;gap:8px;margin-top:12px;color:var(--muted);font-size:11px}
+.empty{text-align:center;padding:28px;background:#fff;border:1px dashed #b9c4d1;border-radius:16px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.55;padding:12px 4px}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.bottom-inner{max-width:1080px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nav{border:0;border-radius:12px;padding:10px 5px;background:#edf2f7;color:#334b67;font-weight:900}.nav.active{background:var(--navy);color:#fff}
+@media(min-width:760px){.summary{grid-template-columns:repeat(3,1fr)}.top3{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<h1>Hi Ultimate FINAL</h1>
+<div class="sub">10만원 이하 국내주식 · 뉴스 · 관심도 TOP3 · 급등 감지 · 관심종목</div>
+<div class="badges">
+<span class="badge" id="liveBadge">실시간 연결 중</span>
+<span class="badge" id="timeBadge">업데이트 대기</span>
+<span class="badge">100,000원 이하만 표시</span>
+<span class="badge">자동매매 기능 없음</span>
+</div>
+<div class="loader" id="loader"></div>
+</div>
+</header>
+
+<main>
+<section class="alert">
+<b>🔴 주요 뉴스·급등 감지</b>
+<div class="alert-title" id="alertTitle">데이터를 불러오는 중입니다.</div>
+<div class="alert-meta" id="alertMeta">잠시만 기다려 주세요.</div>
+</section>
+
+<section class="summary">
+<div class="summary-card"><h3>10만원 이하 종목</h3><div class="big" id="eligibleCount">0개</div><div class="small">현재가 확인 기준</div></div>
+<div class="summary-card"><h3>급등 감지</h3><div class="big" id="surgeCount">0개</div><div class="small">당일 +3% 이상</div></div>
+<div class="summary-card"><h3>관심종목</h3><div class="big" id="favCount">0개</div><div class="small">별표를 누르면 저장</div></div>
+</section>
+
+<section class="toolbar">
+<div class="row">
+<div class="tabs">
+<button class="tab active" data-view="all">전체</button>
+<button class="tab" data-view="rise">상승</button>
+<button class="tab" data-view="surge">급등</button>
+<button class="tab" data-view="fav">관심</button>
+</div>
+<button class="refresh" id="refreshBtn">새로고침</button>
+</div>
+<input class="search" id="searchInput" placeholder="종목명·티커·뉴스 검색">
+</section>
+
+<div class="section-title"><h2>오늘의 관심도 TOP 3</h2><span>10만원 이하 종목 중 선별</span></div>
+<section class="top3" id="top3"></section>
+
+<div class="section-title"><h2>전체 후보 종목</h2><span>현재가 100,000원 이하만 자동 표시</span></div>
+<section class="grid" id="cards"></section>
+
+<p class="note">
+이 앱은 국내 주식 후보군의 현재가를 확인한 뒤 100,000원 이하 종목만 표시합니다.
+관심도, 목표 범위, 방어선은 뉴스 제목과 당일 가격 변동률을 단순 계산한 참고값이며 투자 권유나 수익 보장이 아닙니다.
+</p>
+</main>
+
+<nav class="bottom"><div class="bottom-inner">
+<button class="nav active" data-view="all">전체</button>
+<button class="nav" data-view="rise">상승</button>
+<button class="nav" data-view="surge">급등</button>
+<button class="nav" data-view="fav">관심</button>
+</div></nav>
+
+<script>
+const LIMIT=100000;
+const STOCKS=[
+{name:"삼성전자",ticker:"005930.KS",query:"삼성전자 주식",related:["SK하이닉스","한미반도체","원익IPS"]},
+{name:"카카오",ticker:"035720.KS",query:"카카오 주식",related:["NAVER","카카오페이","카카오게임즈"]},
+{name:"기아",ticker:"000270.KS",query:"기아 주식",related:["현대차","현대모비스","HL만도"]},
+{name:"두산에너빌리티",ticker:"034020.KS",query:"두산에너빌리티 원전 주식",related:["한전기술","한전KPS","비에이치아이"]},
+{name:"포스코퓨처엠",ticker:"003670.KS",query:"포스코퓨처엠 2차전지 주식",related:["에코프로비엠","엘앤에프","POSCO홀딩스"]},
+{name:"LG유플러스",ticker:"032640.KS",query:"LG유플러스 주식",related:["SK텔레콤","KT","인스피언"]},
+{name:"기업은행",ticker:"024110.KS",query:"기업은행 주식",related:["KB금융","신한지주","우리금융지주"]},
+{name:"우리금융지주",ticker:"316140.KS",query:"우리금융지주 주식",related:["KB금융","신한지주","기업은행"]},
+{name:"한화시스템",ticker:"272210.KS",query:"한화시스템 방산 주식",related:["한화에어로스페이스","LIG넥스원","현대로템"]},
+{name:"현대로템",ticker:"064350.KS",query:"현대로템 방산 주식",related:["한화에어로스페이스","LIG넥스원","한국항공우주"]},
+{name:"한국전력",ticker:"015760.KS",query:"한국전력 주식",related:["한전기술","한전KPS","두산에너빌리티"]},
+{name:"대한항공",ticker:"003490.KS",query:"대한항공 주식",related:["한진칼","제주항공","진에어"]},
+{name:"HMM",ticker:"011200.KS",query:"HMM 해운 주식",related:["팬오션","대한해운","흥아해운"]},
+{name:"팬오션",ticker:"028670.KS",query:"팬오션 해운 주식",related:["HMM","대한해운","흥아해운"]},
+{name:"KT",ticker:"030200.KS",query:"KT 주식",related:["SK텔레콤","LG유플러스","케이아이엔엑스"]},
+{name:"한화생명",ticker:"088350.KS",query:"한화생명 주식",related:["삼성생명","동양생명","미래에셋생명"]},
+{name:"대한전선",ticker:"001440.KS",query:"대한전선 전력 주식",related:["LS","가온전선","일진전기"]},
+{name:"삼성중공업",ticker:"010140.KS",query:"삼성중공업 조선 주식",related:["HD한국조선해양","한화오션","HD현대미포"]},
+{name:"한화오션",ticker:"042660.KS",query:"한화오션 조선 주식",related:["삼성중공업","HD한국조선해양","HD현대미포"]},
+{name:"SK증권",ticker:"001510.KS",query:"SK증권 주식",related:["키움증권","미래에셋증권","NH투자증권"]},
+{name:"미래에셋증권",ticker:"006800.KS",query:"미래에셋증권 주식",related:["키움증권","NH투자증권","한국금융지주"]},
+{name:"NH투자증권",ticker:"005940.KS",query:"NH투자증권 주식",related:["미래에셋증권","키움증권","한국금융지주"]},
+{name:"한국가스공사",ticker:"036460.KS",query:"한국가스공사 주식",related:["한국전력","지역난방공사","SK가스"]},
+{name:"강원랜드",ticker:"035250.KS",query:"강원랜드 주식",related:["파라다이스","GKL","롯데관광개발"]},
+{name:"롯데관광개발",ticker:"032350.KS",query:"롯데관광개발 주식",related:["파라다이스","GKL","강원랜드"]}
+];
+
+const FALLBACK={
+"005930.KS":78000,"035720.KS":45000,"000270.KS":98000,"034020.KS":27000,"003670.KS":95000,
+"032640.KS":11000,"024110.KS":16500,"316140.KS":19000,"272210.KS":42000,"064350.KS":85000,
+"015760.KS":24000,"003490.KS":23000,"011200.KS":19000,"028670.KS":4200,"030200.KS":52000,
+"088350.KS":3200,"001440.KS":14000,"010140.KS":16000,"042660.KS":70000,"001510.KS":700,
+"006800.KS":9000,"005940.KS":16000,"036460.KS":42000,"035250.KS":17000,"032350.KS":15000
+};
+
+let state={view:"all",items:[],favorites:new Set(JSON.parse(localStorage.getItem("hi-final-100k-favorites")||"[]"))};
+const $=s=>document.querySelector(s);
+function pct(v){const n=parseFloat(String(v).replace("%",""));return Number.isFinite(n)?n:0}
+function calcScore(text,change){
+ let s=64+Math.max(-15,Math.min(15,pct(change)*3.2));
+ const t=(text||"").toLowerCase();
+ ["상승","확대","성장","호조","수주","돌파","기대","개선","증가","강세"].forEach(k=>{if(t.includes(k))s+=3});
+ ["하락","감소","부진","우려","손실","급락","약세","규제","둔화"].forEach(k=>{if(t.includes(k))s-=4});
+ return Math.max(30,Math.min(97,Math.round(s)));
+}
+function signal(n){return n>=82?["매우 높은 관심","high"]:n>=72?["높은 관심","high"]:n>=58?["보통 관심","mid"]:["주의","low"]}
+function cclass(v){return String(v).includes("-")?"down":String(v).includes("+")?"up":"flat"}
+function money(v){return Math.round(v).toLocaleString("ko-KR")+"원"}
+function level(raw,p){return money(Math.round((raw*(1+p/100))/100)*100)}
+async function fetchPrice(ticker){
+ const target=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=5m`;
+ const r=await fetch(`https://corsproxy.io/?${encodeURIComponent(target)}`,{cache:"no-store"});
+ if(!r.ok)throw new Error("price");
+ const j=await r.json(),m=j?.chart?.result?.[0]?.meta;
+ if(!m?.regularMarketPrice)throw new Error("price");
+ const p=m.regularMarketPrice,prev=m.chartPreviousClose||m.previousClose||p,pc=(p-prev)/prev*100;
+ return{raw:p,price:money(p),change:(pc>=0?"+":"")+pc.toFixed(2)+"%"};
+}
+async function fetchNews(s){
+ const rss=`https://news.google.com/rss/search?q=${encodeURIComponent(s.query)}&hl=ko&gl=KR&ceid=KR:ko`;
+ const r=await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rss)}`,{cache:"no-store"});
+ if(!r.ok)throw new Error("news");
+ const j=await r.json(),i=j?.items?.[0];
+ if(!i)throw new Error("news");
+ return{title:i.title,link:i.link,source:i.author||"Google News"};
+}
+async function build(s){
+ const fb=FALLBACK[s.ticker]||50000;
+ let p={raw:fb,price:"예시 "+money(fb),change:"0.00%"},n={title:`${s.name} 관련 최신 뉴스를 확인하지 못해 예시 모드로 표시합니다.`,link:"#",source:"예시 데이터"},live=0;
+ try{p=await fetchPrice(s.ticker);live++}catch(e){}
+ try{n=await fetchNews(s);live++}catch(e){}
+ return{...s,...p,...n,live,score:calcScore(n.title,p.change)};
+}
+function eligible(){return state.items.filter(x=>x.raw<=LIMIT)}
+function filtered(){
+ const q=$("#searchInput").value.trim().toLowerCase();
+ let a=eligible().filter(x=>{
+   if(state.view==="fav")return state.favorites.has(x.ticker);
+   if(state.view==="rise")return pct(x.change)>0;
+   if(state.view==="surge")return pct(x.change)>=3;
+   return true;
+ });
+ if(q)a=a.filter(x=>[x.name,x.ticker,x.title,x.related.join(" ")].join(" ").toLowerCase().includes(q));
+ return a.sort((a,b)=>b.score-a.score);
+}
+function renderTop(){
+ const a=filtered().slice(0,3),medals=["🥇","🥈","🥉"];
+ $("#top3").innerHTML=a.length?a.map((x,i)=>{
+   const s=signal(x.score),target=x.score>=80?4:2.5,stop=x.score>=80?-3:-4;
+   return`<article class="top-card"><div class="medal">${medals[i]}</div><div class="top-rank">TOP ${i+1}</div><div class="top-name">${x.name}</div><div class="ticker">${x.ticker}</div><div class="score-row"><div><span class="score">${x.score}</span>점</div><span class="signal ${s[1]}">${s[0]}</span></div><div><span class="price">${x.price}</span> <span class="${cclass(x.change)}">${x.change}</span></div><div class="levels"><div><span>참고 목표 범위</span><strong>${level(x.raw,target)}</strong></div><div><span>참고 방어선</span><strong>${level(x.raw,stop)}</strong></div></div></article>`
+ }).join(""):'<div class="empty">조건에 맞는 종목이 없습니다.</div>';
+}
+function renderCards(){
+ const a=filtered();
+ $("#cards").innerHTML=a.length?a.map((x,i)=>{
+   const s=signal(x.score),fav=state.favorites.has(x.ticker),impact=Math.min(98,Math.max(35,x.score+Math.round(Math.abs(pct(x.change))*2)));
+   return`<article class="stock-card"><button class="fav ${fav?"on":""}" data-fav="${x.ticker}">${fav?"★":"☆"}</button><div class="card-head"><div class="rank">${i+1}</div><div class="namebox"><div class="name">${x.name}</div><div class="ticker">${x.ticker}</div></div><div class="scorebox"><strong>${x.score}</strong><small>관심도</small></div></div><div class="price-row"><span class="price">${x.price}</span><span class="${cclass(x.change)}">${x.change}</span><span class="signal ${s[1]}">${s[0]}</span></div><div class="impact"><div><span>뉴스 영향도</span><strong>${impact}%</strong></div><div><span>급등 감지</span><strong>${pct(x.change)>=3?"감지됨":"해당 없음"}</strong></div></div><div class="headline">${x.link!=="#"?`<a href="${x.link}" target="_blank" rel="noopener">${x.title}</a>`:x.title}</div><div class="desc">현재가 10만원 이하 조건을 통과한 종목입니다.</div><div class="tags">${x.related.map(t=>`<span class="tag">${t}</span>`).join("")}</div><div class="meta"><span>${x.source}</span><span>${x.live===2?"실시간":"일부 또는 예시"}</span></div></article>`
+ }).join(""):'<div class="empty">조건에 맞는 종목이 없습니다.</div>';
+ document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const t=b.dataset.fav;state.favorites.has(t)?state.favorites.delete(t):state.favorites.add(t);localStorage.setItem("hi-final-100k-favorites",JSON.stringify([...state.favorites]));updateSummary();render()});
+}
+function updateSummary(){
+ const e=eligible(),top=[...e].sort((a,b)=>b.score-a.score)[0],surge=[...e].filter(x=>pct(x.change)>=3).sort((a,b)=>pct(b.change)-pct(a.change))[0];
+ $("#eligibleCount").textContent=e.length+"개";
+ $("#surgeCount").textContent=e.filter(x=>pct(x.change)>=3).length+"개";
+ $("#favCount").textContent=state.favorites.size+"개";
+ const pick=surge||top;
+ if(pick){
+   $("#alertTitle").textContent=`${surge?"급등 감지 · ":""}${pick.name} · ${pick.title}`;
+   $("#alertMeta").textContent=`현재가 ${pick.price} · ${pick.change} · 관심도 ${pick.score}점`;
+ }else{
+   $("#alertTitle").textContent="현재 10만원 이하 조건을 충족한 종목이 없습니다.";
+   $("#alertMeta").textContent="새로고침 후 다시 확인해 주세요.";
+ }
+}
+function render(){renderTop();renderCards()}
+function setView(v){state.view=v;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));render()}
+async function refresh(){
+ $("#refreshBtn").disabled=true;$("#loader").classList.add("on");
+ state.items=await Promise.all(STOCKS.map(build));
+ const some=state.items.filter(x=>x.live>0).length,full=state.items.filter(x=>x.live===2).length;
+ $("#liveBadge").textContent=full===STOCKS.length?"전체 실시간":some?`실시간 ${some}/${STOCKS.length}`:"예시 데이터 모드";
+ $("#timeBadge").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+" 업데이트";
+ $("#loader").classList.remove("on");$("#refreshBtn").disabled=false;updateSummary();render();
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$("#searchInput").oninput=render;$("#refreshBtn").onclick=refresh;
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+refresh();
+</script>
+</body>
+</html>
